@@ -37,9 +37,10 @@ body {
 }
 
 .logo-img {
-    height: 60px !important;       
-    width: auto !important;        
+    height: 50px !important;
+    width: auto !important;
     object-fit: contain;
+    border-radius: 18px;
 }
 
 .logo-container {
@@ -61,7 +62,7 @@ body {
     font-size: 1.5rem;
     cursor: pointer;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: 12px;
     transition: transform 0.2s, background-color 0.2s;
     line-height: 1;
 }
@@ -109,7 +110,7 @@ body {
 
 /* Boutons Navigation */
 .nav-btn-reserve {
-    background-color: #e74c3c;
+    background-color: #059669;
     color: white !important;
     text-decoration: none;
     font-weight: 600;
@@ -118,6 +119,7 @@ body {
     transition: all 0.3s ease;
     font-size: 0.95rem;
 }
+
 .nav-btn-reserve:hover { background-color: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(231,76,60,0.3); }
 
 .btn-voyageur {
@@ -590,4 +592,157 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
     display: inline-block;
+}
+/* ==========================================================================
+   THÈME COULEURS HARMONISÉ AVEC L'APPLI (SLATE & EMERALD)
+   ========================================================================== */
+
+/* Fond de page & textes principaux */
+body {
+    background-color: #f1f5f9; /* slate-100 */
+    color: #1e293b;            /* slate-800 */
+}
+
+/* Barre de navigation, menu mobile & bloc contact */
+.navbar,
+.contact-info {
+    background: #0f172a; /* slate-900 */
+}
+
+@media (max-width: 992px) {
+    .nav-menu {
+        background-color: #0f172a; /* slate-900 */
+    }
+}
+
+.footer {
+    background: #020617; /* slate-950 */
+    color: #94a3b8;      /* slate-400 */
+}
+
+/* Liens du menu (style onglets de l'appli) */
+.nav-link {
+    color: #cbd5e1; /* slate-300 */
+}
+.nav-link:hover {
+    background-color: #1e293b; /* slate-800 */
+    color: #ffffff;
+}
+.nav-link.active {
+    background-color: #1e293b; /* slate-800 */
+    color: #34d399;            /* emerald-400 */
+    box-shadow: inset 0 -2px 0 #34d399;
+}
+
+/* Bouton "Je réserve" & Boutons principaux */
+.nav-btn-reserve,
+.btn {
+    background-color: #059669; /* emerald-600 */
+    background: #059669;
+    color: #ffffff !important;
+    border-radius: 25px;
+}
+
+.nav-btn-reserve:hover,
+.btn:hover {
+    background-color: #10b981; /* emerald-500 */
+    background: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Titres & Cartes */
+.page-content h1,
+.content-box h2,
+.calendar-main-title,
+.month-title,
+.tarif-month-title,
+.review-author,
+.tc-price {
+    color: #0f172a; /* slate-900 */
+}
+
+.content-box,
+.review-card,
+.month-box,
+.tarif-card {
+    border-color: #e2e8f0; /* slate-200 */
+}
+
+.content-box h2,
+.tarif-month-title,
+.week-days-labels {
+    border-bottom-color: #e2e8f0; /* slate-200 */
+}
+
+/* Liens, puces de listes & survol cartes */
+.link-bold,
+.styled-list li::before {
+    color: #059669; /* emerald-600 */
+}
+.link-bold:hover {
+    color: #047857; /* emerald-700 */
+}
+.contact-info a {
+    color: #34d399; /* emerald-400 */
+}
+.tarif-card:hover {
+    border-color: #10b981; /* emerald-500 */
+}
+
+/* Onglets de la galerie & badges activités */
+.tab-btn {
+    background-color: #e2e8f0; /* slate-200 */
+    color: #475569;            /* slate-600 */
+}
+.tab-btn:hover {
+    background-color: #cbd5e1; /* slate-300 */
+}
+.tab-btn.active {
+    background-color: #0f172a; /* slate-900 */
+    color: #34d399;            /* emerald-400 */
+}
+
+.activity-badge {
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+}
+
+/* Note Booking, Calendrier & Tarifs (Vert Emerald / Rouge Rose) */
+.rating-highlight {
+    color: #059669;
+    background: #ecfdf5; /* emerald-50 */
+}
+.legend-box.libre {
+    background-color: #10b981; /* emerald-500 */
+}
+.legend-box.occupe {
+    background-color: #e11d48; /* rose-600 */
+}
+.day-cell.libre {
+    background-color: rgba(16, 185, 129, 0.12);
+    color: #059669;
+}
+.day-cell.occupe,
+.tarif-card .badge-occupe {
+    background-color: rgba(225, 29, 72, 0.12) !important;
+    color: #e11d48 !important;
+}
+.tc-price strong {
+    color: #059669;
+}
+
+/* Info-bulles du calendrier */
+.day-cell::after {
+    background-color: #0f172a;
+}
+.day-cell::before {
+    border-color: #0f172a transparent transparent transparent;
+}
+
+/* Focus des champs de formulaire */
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
 }
