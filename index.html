@@ -92,10 +92,9 @@
                 <li><a href="#accueil" class="nav-link active" data-fr="Accueil" data-en="Home">Accueil</a></li>
                 <li><a href="#appartement" class="nav-link" data-fr="Appartement" data-en="Apartment">Appartement</a></li>
                 <li><a href="#valloire" class="nav-link" data-fr="Valloire" data-en="Valloire">Valloire</a></li>
-                <li><a href="#tarifs" class="nav-link" data-fr="Tarifs" data-en="Rates">Tarifs</a></li>
                 <li><a href="#disponibilites" class="nav-link" data-fr="Disponibilités" data-en="Availability">Disponibilités</a></li>
+                <li><a href="#tarifs" class="nav-link" data-fr="Tarifs" data-en="Rates">Tarifs</a></li>
                 <li><a href="#contact" class="nav-link" data-fr="Contact" data-en="Contact">Contact</a></li>
-                
                 <li><a href="#section-reservation" onclick="reserverDirectly(event)" class="nav-btn-reserve" data-fr="Je réserve" data-en="Book now">Je réserve</a></li>
 
                 <li class="desktop-only">
@@ -116,16 +115,17 @@
             <div class="hero-section">
                 <div class="hero-overlay"></div>
                 <div class="hero-content">
-                    <h1>Le Rocher Saint Pierre 1H</h1>
+                    <h1 data-fr="Bienvenue<br>Le Rocher Saint Pierre 1H" data-en="Welcome<br>Le Rocher Saint Pierre 1H">Bienvenue<br>Le Rocher Saint Pierre 1H</h1>
                     <p class="hero-subtitle" data-fr="Location 6 personnes • 40 m² • Valloire (Savoie)" data-en="Apartment for 6 guests • 40 sqm • Valloire (Savoie)">Location 6 personnes • 40 m² • Valloire (Savoie)</p>
                     <p class="hero-subtitle" data-fr="Classé 3 étoiles ☆☆☆" data-en="Rated 3 stars ☆☆☆">Classé 3 étoiles ☆☆☆</p>
                 </div>
             </div>
 
-            <div class="page-content" style="text-align: center;">
-                <h1 data-fr="Bienvenue à Valloire" data-en="Welcome to Valloire">Bienvenue à Valloire</h1>
-                <p data-fr="Profitez d'un séjour à la montagne dans un appartement cosy, rénové et parfaitement équipé au cœur de la station." data-en="Enjoy a mountain stay in a cozy, renovated, and fully equipped apartment in the heart of the resort.">Profitez d'un séjour à la montagne dans un appartement cosy, rénové et parfaitement équipé au cœur de la station.</p>
+            <div class="page-content text-center">
+                <p class="welcome-intro" data-fr="Profitez d'un séjour à la montagne dans un appartement cosy, rénové et parfaitement équipé au cœur de la station." data-en="Enjoy a mountain stay in a cozy, renovated, and fully equipped apartment in the heart of the resort.">Profitez d'un séjour à la montagne dans un appartement cosy, rénové et parfaitement équipé au cœur de la station.</p>
             </div>
+             
+
 
             <!-- Section Avis Clients -->
             <div class="page-content" style="text-align: center;">
@@ -175,7 +175,7 @@
                 <h1 data-fr="L'appartement" data-en="The Apartment">L'appartement</h1>
                 <p class="page-subtitle text-center" data-fr="Découvrez notre logement idéalement situé au cœur de la station de Valloire." data-en="Discover our accommodation ideally located in the heart of Valloire resort.">Découvrez notre logement idéalement situé au cœur de la station de Valloire.</p>
                 
-                <h2 style="margin-top: 2rem; text-align: center;" data-fr="Galerie Photos" data-en="Photo Gallery">Galerie Photos</h2>
+               
                 <section class="gallery-section">
                     <div class="gallery-tabs">
                         <button class="tab-btn active" onclick="filterGallery('salon')" data-fr="salon" data-en="living room">salon</button>
@@ -268,7 +268,7 @@
                 </p>
                 
                 <section class="gallery-section" style="margin: 0 0 3rem 0; padding: 0;">
-                    <div class="gallery-grid" style="grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                   <div class="gallery-grid valloire-gallery">
                         <div class="gallery-item active"><img src="images/61.jpg" alt="Valloire 1"></div>
                         <div class="gallery-item active"><img src="images/62.jpg" alt="Valloire 2"></div>
                         <div class="gallery-item active"><img src="images/63.jpg" alt="Valloire 3"></div>
@@ -327,13 +327,50 @@
                 <div class="content-box">
                     <h2 data-fr="Tarifs &amp; Conditions" data-en="Rates &amp; Conditions">Tarifs &amp; Conditions</h2>
                     <ul class="styled-list">
-                        <li data-fr="<strong>Tarif hiver :</strong> de 590 € à 1 825 € / semaine" data-en="<strong>Winter rate:</strong> from €590 to €1,825 / week"><strong>Tarif hiver :</strong> de 590 € à 1 825 € / semaine</li>
+                        <li data-fr="<strong>Tarif hiver :</strong> de 588 € à 1 825 € / semaine" data-en="<strong>Winter rate:</strong> from €588 to €1,825 / week"><strong>Tarif hiver :</strong> de 588 € à 1 825 € / semaine</li>
                         <li data-fr="<strong>Tarif été :</strong> de 410 € à 615 € / semaine" data-en="<strong>Summer rate:</strong> from €410 to €615 / week"><strong>Tarif été :</strong> de 410 € à 615 € / semaine</li>
                         <li style="margin-bottom: 1.5rem;" data-fr="<strong>Tarif basse saison :</strong> à partir de 400 € / semaine" data-en="<strong>Low season rate:</strong> from €400 / week"><strong>Tarif basse saison :</strong> à partir de 400 € / semaine</li>
                         <li data-fr="<strong>Nettoyage :</strong> Ménage de fin de séjour obligatoire (en supplément 75 €)" data-en="<strong>Cleaning:</strong> Mandatory end-of-stay cleaning (€75 extra)"><strong>Nettoyage :</strong> Ménage de fin de séjour obligatoire (en supplément 75 €)</li>
                         <li data-fr="<strong>Taxe de séjour :</strong> 1,87 € / adulte / nuit (en supplément)" data-en="<strong>Tourist tax:</strong> €1.87 / adult / night (extra)"><strong>Taxe de séjour :</strong> 1,87 € / adulte / nuit (en supplément)</li>
-                        <li data-fr="<strong>Linge de maison :</strong> Option draps et serviettes sur demande (en supplément)" data-en="<strong>Linen:</strong> Bed sheets and towels option upon request (extra)"><strong>Linge de maison :</strong> Option draps et serviettes sur demande (en supplément)</li>
                     </ul>
+                </div>
+
+                <div class="content-box">
+                    <h2 data-fr="Location de linge" data-en="Linen Rental">Location de linge</h2>
+                    <p class="content-subtitle" data-fr="Option sur demande :" data-en="Optional upon request :">Option sur demande :</p>
+                    
+                    <div class="linge-list-container">
+                        <div class="linge-list-header">
+                            <span data-fr="Article" data-en="Item">Article</span>
+                            <span data-fr="Tarif" data-en="Rate">Tarif</span>
+                        </div>
+                        <ul class="styled-list linge-list">
+                            <li>
+                                <span class="linge-row">
+                                    <span data-fr="Lit double" data-en="Double bed">Lit double</span>
+                                    <span id="linge-prix-lit-double">—</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="linge-row">
+                                    <span data-fr="Lit simple" data-en="Single bed">Lit simple</span>
+                                    <span id="linge-prix-lit-simple">—</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="linge-row">
+                                    <span data-fr="Serviette / personne" data-en="Towel / person">Serviette / personne</span>
+                                    <span id="linge-prix-serviette">—</span>
+                                </span>
+                            </li>
+                            <li>
+                                <span class="linge-row">
+                                    <span data-fr="Tapis & Torchons" data-en="Bath mat & Tea towels">Tapis & Torchons</span>
+                                    <span id="linge-prix-tapis">—</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="content-box">
@@ -341,30 +378,33 @@
                     <ul class="styled-list">
                         <li data-fr="<strong>Court séjour :</strong> possible l'été sur demande" data-en="<strong>Short stays:</strong> possible in summer upon request"><strong>Court séjour :</strong> possible l'été sur demande</li>
                     </ul>
-                </div> 
-                <!-- À ajouter dans la <div id="tarifs" class="page">, sous la div "Court séjour" -->
-<div class="content-box">
-    <h2 data-fr="Grille des Disponibilités et Tarifs" data-en="Availability & Rates Grid">Grille des Disponibilités et Tarifs</h2>
-    <div id="tarifs-container" class="tarifs-cards-container">
-        <!-- Les cartes seront générées ici par mois -->
-    </div>
-</div>            </div>
+                </div>
+
+                <div class="content-box">
+                    <h2 data-fr="Grille des Disponibilités et Tarifs" data-en="Availability & Rates Grid">Grille des Disponibilités et Tarifs</h2>
+                    <div id="tarifs-container" class="tarifs-cards-container">
+                        <!-- Les cartes seront générées ici par mois -->
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- PAGE 5: DISPONIBILITÉS -->
         <div id="disponibilites" class="page">
             
             <!-- SECTION CALENDRIER -->
-            <div class="dispo-calendar-container">
-                <h2 class="calendar-main-title" data-fr="Disponibilités &amp; Calendrier" data-en="Availability &amp; Calendar">Disponibilités &amp; Calendrier</h2>
-                
-                <div class="calendar-legend">
-                    <div class="legend-item"><span class="legend-box libre"></span> <span data-fr="Disponible" data-en="Available">Disponible</span></div>
-                    <div class="legend-item"><span class="legend-box occupe"></span> <span data-fr="Occupé / Réservé" data-en="Booked">Occupé / Réservé</span></div>
-                </div>
+            <div class="page-content">
+                <h1 data-fr="Disponibilités &amp; Calendrier" data-en="Availability &amp; Calendar">Disponibilités &amp; Calendrier</h1>
 
-                <div id="annualCalendarGrid" class="annual-calendar-grid"></div>
-            </div>
+                <div class="dispo-calendar-container">
+                    <div class="calendar-legend">
+                        <div class="legend-item"><span class="legend-box libre"></span> <span data-fr="Disponible" data-en="Available">Disponible</span></div>
+                        <div class="legend-item"><span class="legend-box occupe"></span> <span data-fr="Occupé / Réservé" data-en="Booked">Occupé / Réservé</span></div>
+                    </div>
+
+                    <div id="annualCalendarGrid" class="annual-calendar-grid"></div>
+                </div>
+                </div>
 
             <!-- SECTION BOUTONS DE RÉSERVATION -->
             <div id="section-reservation" class="page-content" style="margin-top: 3rem;">

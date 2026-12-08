@@ -307,18 +307,24 @@ async function initCalendrier() {
 
     generer12MoisGlissants([], {});
 
-    try {
-        const urlIcsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/calendrier_site.ics?alt=media&v=" + Date.now();
-        const urlTarifsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/tarifs_site.json?alt=media&v=" + Date.now();
+   afficherTarifsLinge({});
 
-        const [responseIcs, responseTarifs] = await Promise.all([
+    try {
+       const urlIcsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/calendrier_site.ics?alt=media&v=" + Date.now();
+        const urlTarifsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/tarifs_site.json?alt=media&v=" + Date.now();
+        const urlLingeFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/linge_site.json?alt=media&v=" + Date.now();
+
+        const [responseIcs, responseTarifs, responseLinge] = await Promise.all([
             fetch(urlIcsFirebase),
-            fetch(urlTarifsFirebase).catch(() => ({ ok: false })) 
+            fetch(urlTarifsFirebase).catch(() => ({ ok: false })),
+            fetch(urlLingeFirebase).catch(() => ({ ok: false }))
         ]);
 
         let datesOccupees = [];
         let grilleTarifs = {};
+        let lingeSite = {};
 
+       
         if (responseIcs.ok) {
             const texteICS = await responseIcs.text();
             if (texteICS.includes("BEGIN:VCALENDAR")) {
@@ -327,12 +333,17 @@ async function initCalendrier() {
         }
 
         if (responseTarifs.ok) {
-            grilleTarifs = await responseTarifs.json(); 
+            grilleTarifs = await responseTarifs.json();
+        }
+
+        if (responseLinge.ok) {
+            lingeSite = await responseLinge.json();
         }
 
         generer12MoisGlissants(datesOccupees, grilleTarifs);
         genererTableauTarifs(datesOccupees, grilleTarifs);
-        
+        afficherTarifsLinge(lingeSite);
+
         // On force l'application de la langue actuelle après avoir généré le contenu dynamique
         const savedLang = localStorage.getItem('site_lang') || 'fr';
         setLanguage(savedLang);
@@ -541,11 +552,14 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
         carte.className = `tarif-card ${infosSemaine.estOccupe ? 'occupe' : 'libre'}`;
 
         // Textes traduits pour les dates
-        const phraseFr = `Du ${dateSamediDebut.getDate()} au ${dateSamediFin.getDate()} ${NOMS_MOIS[dateSamediFin.getMonth()]}`;
-        const phraseEn = `${NOMS_MOIS_EN[dateSamediFin.getMonth()]} ${dateSamediDebut.getDate()} to ${dateSamediFin.getDate()}`;
-        
+        const mDebut = dateSamediDebut.getMonth();
+        const mFin = dateSamediFin.getMonth();
+        const phraseFr = `Du ${dateSamediDebut.getDate()} au ${dateSamediFin.getDate()} ${NOMS_MOIS[mFin]}`;
+        const phraseEn = mDebut === mFin
+            ? `${NOMS_MOIS_EN[mFin]} ${dateSamediDebut.getDate()} to ${dateSamediFin.getDate()}`
+            : `${NOMS_MOIS_EN[mDebut].slice(0, 3)} ${dateSamediDebut.getDate()} to ${NOMS_MOIS_EN[mFin].slice(0, 3)} ${dateSamediFin.getDate()}`;
         const htmlDates = `<div class="tc-date"><span data-fr="${phraseFr}" data-en="${phraseEn}">${phraseFr}</span></div>`;
-        
+
         let htmlPrix = "";
         if (infosSemaine.estOccupe) {
             htmlPrix = `<div class="tc-price"><span class="badge-occupe" data-fr="Réservé" data-en="Booked">Réservé</span></div>`;
@@ -557,6 +571,59 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
         carte.innerHTML = htmlDates + htmlPrix;
         gridMois.appendChild(carte);
     }
+}
+
+function afficherTarifsLinge(optionsSite) {
+    const source = optionsSite?.lingeFacture || optionsSite?.linge || optionsSite || {};
+
+    const mapping = [
+        { id: "linge-prix-lit-double", keys: ["litDouble", "lit_double", "doubleBed", "double"] },
+        { id: "linge-prix-lit-simple", keys: ["litSimple", "lit_simple", "singleBed", "single"] },
+        { id: "linge-prix-serviette", keys: ["serviette", "serviettes", "towel", "towels"] },
+        { id: "linge-prix-tapis", keys: ["tapis", "tapisTorchons", "tapis_torchons", "bathMat", "tapisTorches"] }
+    ];
+
+    mapping.forEach(({ id, keys }) => {
+        const cell = document.getElementById(id);
+        if (!cell) return;
+
+        let valeur = null;
+        for (const k of keys) {
+            if (source[k] !== undefined && source[k] !== null && source[k] !== "") {
+                valeur = source[k];
+                break;
+            }
+        }
+
+        if (valeur === null) {
+            cell.innerHTML = `<span data-fr="Sur demande" data-en="On request">Sur demande</span>`;
+        } else if (typeof valeur === "number" || !isNaN(Number(valeur))) {
+            const montant = Number(valeur);
+            cell.innerHTML = `<strong data-fr="${montant} €" data-en="€${montant}">${montant} €</strong>`;
+        } else {
+            cell.innerHTML = `<strong>${valeur}</strong>`;
+        }
+    });
+}
+function afficherTarifsLinge(lingeSite) {
+    const items = [
+        { id: "linge-prix-lit-double", val: lingeSite?.litDoubleFacture },
+        { id: "linge-prix-lit-simple", val: lingeSite?.litSimpleFacture },
+        { id: "linge-prix-serviette", val: lingeSite?.servietteFacture },
+        { id: "linge-prix-tapis", val: lingeSite?.tapisFacture }
+    ];
+
+    items.forEach(({ id, val }) => {
+        const cell = document.getElementById(id);
+        if (!cell) return;
+
+        if (val !== undefined && val !== null && val !== "" && !isNaN(Number(val))) {
+            const montant = Number(val);
+            cell.innerHTML = `<span data-fr="${montant} €" data-en="€${montant}">${montant} €</span>`;
+        } else {
+            cell.innerHTML = `<span data-fr="Sur demande" data-en="On request">Sur demande</span>`;
+        }
+    });
 }
 
 // ==========================================================================
@@ -577,7 +644,7 @@ function setLanguage(lang) {
         el.setAttribute('data-tooltip', el.getAttribute('data-tooltip-' + lang));
     });
 
-    // NOUVEAU : Traduction des placeholders (textes grisés dans les formulaires)
+    // Traduction des placeholders (textes grisés dans les formulaires)
     document.querySelectorAll('[placeholder]').forEach(el => {
         if (el.hasAttribute('data-placeholder-' + lang)) {
             el.setAttribute('placeholder', el.getAttribute('data-placeholder-' + lang));
