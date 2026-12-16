@@ -1,17 +1,19 @@
 User-agent: *
 Allow: /
 
-# Autorisation explicite des robots d'indexation IA
 User-agent: GPTBot
 Allow: /
 
-User-agent: ClaudeBot
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
-User-agent: Google-Extended
+User-agent: ClaudeBot
 Allow: /
 
 Sitemap: https://rochersaintpierre.fr/sitemap.xml
