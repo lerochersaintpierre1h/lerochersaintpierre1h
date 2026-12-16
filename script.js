@@ -1,14 +1,21 @@
 // ==========================================================================
-// 1. NAVIGATION ENTRE LES PAGES & MENU MOBILE
+// VARIABLES GLOBALES PARTAGÉES (DISPONIBILITÉS & TARIFS)
 // ==========================================================================
+let globalDatesOccupees = [];
+let globalGrilleTarifs = {};
 
-// Gérer l'ouverture/fermeture du menu sur mobile
+// ==========================================================================
+// 1. NAVIGATION ENTRE LES PAGES, HISTORIQUE URL & MENU MOBILE
+// ==========================================================================
 function toggleMobileMenu() {
     const navMenu = document.querySelector('.nav-menu');
-    navMenu.classList.toggle('active');
+    if (navMenu) navMenu.classList.toggle('active');
 }
 
-function showPage(pageId) {
+function showPage(pageId, updateHistory = true) {
+    const validPages = ['accueil', 'appartement', 'valloire', 'disponibilites', 'tarifs', 'contact'];
+    if (!validPages.includes(pageId)) pageId = 'accueil';
+
     const pages = document.querySelectorAll('.page');
     pages.forEach(page => page.classList.remove('active'));
 
@@ -25,12 +32,22 @@ function showPage(pageId) {
         }
     });
 
+    if (updateHistory) {
+        const newHash = pageId === 'accueil' ? window.location.pathname : '#' + pageId;
+        history.pushState({ page: pageId }, '', newHash);
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigateTo(pageId, event) {
+    if (event) event.preventDefault();
+    showPage(pageId, true);
 }
 
 function reserverDirectly(event) {
     if (event) event.preventDefault();
-    showPage('disponibilites');
+    showPage('disponibilites', true);
     
     setTimeout(() => {
         const target = document.getElementById('section-reservation');
@@ -40,15 +57,31 @@ function reserverDirectly(event) {
     }, 100);
 }
 
+// Gestion du bouton Retour/Suivant du navigateur (mobile & desktop)
+window.addEventListener('popstate', function(event) {
+    const pageFromHash = window.location.hash ? window.location.hash.substring(1) : 'accueil';
+    const targetPage = (event.state && event.state.page) ? event.state.page : pageFromHash;
+    showPage(targetPage, false);
+});
+
 document.addEventListener('DOMContentLoaded', function() {
+    // Ouvrir directement le bon onglet si l'URL contient un #hash au chargement
+    if (window.location.hash) {
+        const initialPage = window.location.hash.substring(1);
+        if (initialPage === 'section-reservation') {
+            showPage('disponibilites', false);
+        } else {
+            showPage(initialPage, false);
+        }
+    }
+
     const navLinks = document.querySelectorAll('.nav-link');
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
             const pageId = this.getAttribute('href').substring(1);
-            showPage(pageId);
+            showPage(pageId, true);
             
-            // Fermer le menu sur mobile après un clic
             const navMenu = document.querySelector('.nav-menu');
             if (navMenu && navMenu.classList.contains('active')) {
                 navMenu.classList.remove('active');
@@ -60,12 +93,12 @@ document.addEventListener('DOMContentLoaded', function() {
 // ==========================================================================
 // 2. GALERIE DE PHOTOS ET LIGHTBOX
 // ==========================================================================
-function filterGallery(category) {
+function filterGallery(category, clickedBtn) {
     const buttons = document.querySelectorAll('.tab-btn');
     buttons.forEach(btn => btn.classList.remove('active'));
     
-    if (window.event && window.event.currentTarget) {
-        window.event.currentTarget.classList.add('active');
+    if (clickedBtn) {
+        clickedBtn.classList.add('active');
     }
 
     const items = document.querySelectorAll('#appartement .gallery-item');
@@ -108,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function() {
         lightboxImg.src = targetImg.src;
         lightboxImg.alt = targetImg.alt;
         lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden'; // Empêcher le défilement de fond
+        document.body.style.overflow = 'hidden';
     }
 
     function nextImage() {
@@ -125,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function closeLightbox() {
         lightbox.classList.remove('active');
-        document.body.style.overflow = 'auto'; // Rétablir le défilement
+        document.body.style.overflow = 'auto';
     }
 
     if (nextBtn) nextBtn.addEventListener('click', nextImage);
@@ -149,16 +182,32 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ==========================================================================
-// GESTION DES DEUX POP-UPS ET ENVOIS AJAX (RÉSERVATION & CONTACT)
+// 3. GESTION DES POP-UPS (RÉSERVATION & CONTACT) + TOUCHE ÉCHAP
 // ==========================================================================
-
-// 1. GESTION DE L'OUVERTURE ET FERMETURE DES POP-UPS
 const modalResa = document.getElementById("modalReservation");
 const btnOuvrirResa = document.getElementById("btnOuvrirResa");
 const closeBtnResa = document.querySelector(".close-btn-resa");
 
-if (btnOuvrirResa && modalResa) {
-    btnOuvrirResa.addEventListener("click", () => modalResa.style.display = "block");
+function ouvrirModalReservation(dateDebutStr = null, dateFinStr = null) {
+    if (!modalResa) return;
+    modalResa.style.display = "block";
+
+    const inputArrivee = document.getElementById("dateArrivee");
+    const inputDepart = document.getElementById("dateDepart");
+
+    if (dateDebutStr && inputArrivee) {
+        inputArrivee.value = dateDebutStr;
+    }
+    if (dateFinStr && inputDepart) {
+        inputDepart.value = dateFinStr;
+    }
+    if (dateDebutStr || dateFinStr) {
+        verifierEtCalculerSejour();
+    }
+}
+
+if (btnOuvrirResa) {
+    btnOuvrirResa.addEventListener("click", () => ouvrirModalReservation());
 }
 if (closeBtnResa && modalResa) {
     closeBtnResa.addEventListener("click", () => modalResa.style.display = "none");
@@ -175,23 +224,32 @@ if (closeBtnContact && modalContact) {
     closeBtnContact.addEventListener("click", () => modalContact.style.display = "none");
 }
 
-// Clic à l'extérieur de la boite blanche pour fermer
+// Fermeture clic extérieur
 window.addEventListener("click", (e) => {
     if (e.target === modalResa) modalResa.style.display = "none";
     if (e.target === modalContact) modalContact.style.display = "none";
 });
 
-// 2. ENVOI AJAX — FORMULAIRE DE RÉSERVATION (SANS REDIRECTION)
+// Fermeture avec la touche Échap
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        if (modalResa && modalResa.style.display === "block") modalResa.style.display = "none";
+        if (modalContact && modalContact.style.display === "block") modalContact.style.display = "none";
+    }
+});
+
+// ENVOI AJAX — FORMULAIRE DE RÉSERVATION
 const reservationForm = document.getElementById("reservationForm");
 if (reservationForm) {
     reservationForm.addEventListener("submit", function(e) {
-        e.preventDefault(); // Bloque la redirection vers Formspree
+        e.preventDefault();
         
         const status = document.getElementById("form-status");
         const btnSubmit = reservationForm.querySelector('button[type="submit"]');
         const originalBtnText = btnSubmit.innerHTML;
+        const lang = localStorage.getItem('site_lang') || 'fr';
         
-        btnSubmit.innerHTML = "Envoi...";
+        btnSubmit.innerHTML = lang === 'en' ? "Sending..." : "Envoi...";
         btnSubmit.disabled = true;
 
         fetch(reservationForm.action, {
@@ -203,15 +261,14 @@ if (reservationForm) {
                 status.style.display = "block";
                 status.style.backgroundColor = "#eafaf1";
                 status.style.color = "#27ae60";
-                
-                const lang = localStorage.getItem('site_lang') || 'fr';
                 status.innerHTML = lang === 'en' 
                     ? "Booking request sent!" 
                     : "Demande de réservation envoyée !";
                 
                 reservationForm.reset();
+                const estBox = document.getElementById("sejour-estimation");
+                if (estBox) estBox.style.display = "none";
                 
-                // Fermeture automatique du pop-up après 3 secondes
                 setTimeout(() => {
                     status.style.display = "none";
                     modalResa.style.display = "none";
@@ -220,13 +277,13 @@ if (reservationForm) {
                 status.style.display = "block";
                 status.style.backgroundColor = "#fdf3f2";
                 status.style.color = "#c0392b";
-                status.innerHTML = "Oups ! Un problème est survenu.";
+                status.innerHTML = lang === 'en' ? "Oops! Something went wrong." : "Oups ! Un problème est survenu.";
             }
-        }).catch(error => {
+        }).catch(() => {
             status.style.display = "block";
             status.style.backgroundColor = "#fdf3f2";
             status.style.color = "#c0392b";
-            status.innerHTML = "Problème de connexion internet.";
+            status.innerHTML = lang === 'en' ? "Internet connection error." : "Problème de connexion internet.";
         }).finally(() => {
             btnSubmit.innerHTML = originalBtnText;
             btnSubmit.disabled = false;
@@ -234,17 +291,18 @@ if (reservationForm) {
     });
 }
 
-// 3. ENVOI AJAX — FORMULAIRE DE CONTACT (SANS REDIRECTION)
+// ENVOI AJAX — FORMULAIRE DE CONTACT
 const contactForm = document.getElementById("contactForm");
 if (contactForm) {
     contactForm.addEventListener("submit", function(e) {
-        e.preventDefault(); // Bloque la redirection vers Formspree
+        e.preventDefault();
         
         const status = document.getElementById("contact-form-status");
         const btnSubmit = contactForm.querySelector('button[type="submit"]');
         const originalBtnText = btnSubmit.innerHTML;
+        const lang = localStorage.getItem('site_lang') || 'fr';
         
-        btnSubmit.innerHTML = "Envoi...";
+        btnSubmit.innerHTML = lang === 'en' ? "Sending..." : "Envoi...";
         btnSubmit.disabled = true;
 
         fetch(contactForm.action, {
@@ -256,15 +314,12 @@ if (contactForm) {
                 status.style.display = "block";
                 status.style.backgroundColor = "#eafaf1";
                 status.style.color = "#27ae60";
-                
-                const lang = localStorage.getItem('site_lang') || 'fr';
                 status.innerHTML = lang === 'en' 
                     ? "Message sent!" 
                     : "Message bien envoyé !";
                 
                 contactForm.reset();
                 
-                // Fermeture automatique du pop-up après 3 secondes
                 setTimeout(() => {
                     status.style.display = "none";
                     modalContact.style.display = "none";
@@ -273,13 +328,13 @@ if (contactForm) {
                 status.style.display = "block";
                 status.style.backgroundColor = "#fdf3f2";
                 status.style.color = "#c0392b";
-                status.innerHTML = "Oups ! Un problème est survenu.";
+                status.innerHTML = lang === 'en' ? "Oops! Something went wrong." : "Oups ! Un problème est survenu.";
             }
-        }).catch(error => {
+        }).catch(() => {
             status.style.display = "block";
             status.style.backgroundColor = "#fdf3f2";
             status.style.color = "#c0392b";
-            status.innerHTML = "Problème de connexion internet.";
+            status.innerHTML = lang === 'en' ? "Internet connection error." : "Problème de connexion internet.";
         }).finally(() => {
             btnSubmit.innerHTML = originalBtnText;
             btnSubmit.disabled = false;
@@ -306,11 +361,10 @@ async function initCalendrier() {
     if (!grillePrincipale) return;
 
     generer12MoisGlissants([], {});
-
-   afficherTarifsLinge({});
+    afficherTarifsLinge({});
 
     try {
-       const urlIcsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/calendrier_site.ics?alt=media&v=" + Date.now();
+        const urlIcsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/calendrier_site.ics?alt=media&v=" + Date.now();
         const urlTarifsFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/tarifs_site.json?alt=media&v=" + Date.now();
         const urlLingeFirebase = "https://firebasestorage.googleapis.com/v0/b/rochersaintpierre1h.firebasestorage.app/o/linge_site.json?alt=media&v=" + Date.now();
 
@@ -324,7 +378,6 @@ async function initCalendrier() {
         let grilleTarifs = {};
         let lingeSite = {};
 
-       
         if (responseIcs.ok) {
             const texteICS = await responseIcs.text();
             if (texteICS.includes("BEGIN:VCALENDAR")) {
@@ -340,13 +393,15 @@ async function initCalendrier() {
             lingeSite = await responseLinge.json();
         }
 
+        globalDatesOccupees = datesOccupees;
+        globalGrilleTarifs = grilleTarifs;
+
         generer12MoisGlissants(datesOccupees, grilleTarifs);
         genererTableauTarifs(datesOccupees, grilleTarifs);
         afficherTarifsLinge(lingeSite);
 
-        // On force l'application de la langue actuelle après avoir généré le contenu dynamique
         const savedLang = localStorage.getItem('site_lang') || 'fr';
-        setLanguage(savedLang);
+        setLanguage(window.location.pathname.includes('/en') ? 'en' : 'fr', true);
 
     } catch (err) {
         console.error("Erreur de lecture Firebase :", err);
@@ -406,6 +461,10 @@ function getInfosSemaine(dateCle, datesOccupees, grilleTarifs) {
     samediDebut.setDate(samediDebut.getDate() + diffSamedi);
     const dateCleSemaine = formaterDateCle(samediDebut);
 
+    const samediFin = new Date(samediDebut);
+    samediFin.setDate(samediFin.getDate() + 7);
+    const dateCleFinSemaine = formaterDateCle(samediFin);
+
     let estOccupe = false;
     for (let i = 0; i < 7; i++) {
         let testDate = new Date(samediDebut);
@@ -417,7 +476,7 @@ function getInfosSemaine(dateCle, datesOccupees, grilleTarifs) {
     }
 
     const prix = grilleTarifs[dateCleSemaine] || "Sur demande";
-    return { estOccupe, prix, dateCleSemaine, samediDebut };
+    return { estOccupe, prix, dateCleSemaine, dateCleFinSemaine, samediDebut, samediFin };
 }
 
 function generer12MoisGlissants(datesOccupees, grilleTarifs) {
@@ -427,6 +486,7 @@ function generer12MoisGlissants(datesOccupees, grilleTarifs) {
     grillePrincipale.innerHTML = "";
 
     const aujourdhui = new Date();
+    const aujourdhuiCle = formaterDateCle(aujourdhui);
     let anneeCourante = aujourdhui.getFullYear();
     let moisCourant = aujourdhui.getMonth();
     const currentLang = localStorage.getItem('site_lang') || 'fr';
@@ -437,7 +497,6 @@ function generer12MoisGlissants(datesOccupees, grilleTarifs) {
 
         const titre = document.createElement("div");
         titre.className = "month-title";
-        // Ajout de la traduction pour le titre des mois
         titre.innerHTML = `<span data-fr="${NOMS_MOIS[moisCourant]} ${anneeCourante}" data-en="${NOMS_MOIS_EN[moisCourant]} ${anneeCourante}">${NOMS_MOIS[moisCourant]} ${anneeCourante}</span>`;
         boiteMois.appendChild(titre);
 
@@ -448,7 +507,6 @@ function generer12MoisGlissants(datesOccupees, grilleTarifs) {
         
         labelsFr.forEach((lettre, index) => {
             const divLettre = document.createElement("div");
-            // Ajout de la traduction pour les jours de la semaine
             divLettre.innerHTML = `<span data-fr="${lettre}" data-en="${labelsEn[index]}">${lettre}</span>`;
             labelsSemaine.appendChild(divLettre);
         });
@@ -479,16 +537,27 @@ function generer12MoisGlissants(datesOccupees, grilleTarifs) {
 
             if (datesOccupees.includes(dateCle)) {
                 caseJour.className = "day-cell occupe"; 
-                // Stockage des traductions dans des attributs personnalisés pour l'info-bulle
                 caseJour.setAttribute("data-tooltip-fr", "Occupé / Réservé");
                 caseJour.setAttribute("data-tooltip-en", "Booked / Unavailable");
             } else {
                 caseJour.className = "day-cell libre";
-                caseJour.setAttribute("data-tooltip-fr", infosSemaine.estOccupe ? "Semaine partiellement occupée" : `Tarif semaine : ${infosSemaine.prix} €`);
-                caseJour.setAttribute("data-tooltip-en", infosSemaine.estOccupe ? "Partially booked week" : `Weekly rate: €${infosSemaine.prix}`);
+                caseJour.setAttribute("data-tooltip-fr", infosSemaine.estOccupe ? "Semaine partiellement occupée — Cliquer pour réserver" : `Tarif semaine : ${infosSemaine.prix} € — Cliquer pour réserver`);
+                caseJour.setAttribute("data-tooltip-en", infosSemaine.estOccupe ? "Partially booked — Click to book" : `Weekly rate: €${infosSemaine.prix} — Click to book`);
+
+                // Rendre le jour libre cliquable pour ouvrir la réservation pré-remplie
+                if (dateCle >= aujourdhuiCle) {
+                    caseJour.addEventListener("click", () => {
+                        if (!infosSemaine.estOccupe && infosSemaine.dateCleSemaine >= aujourdhuiCle) {
+                            ouvrirModalReservation(infosSemaine.dateCleSemaine, infosSemaine.dateCleFinSemaine);
+                        } else {
+                            const lendemain = new Date(dateActuelle);
+                            lendemain.setDate(lendemain.getDate() + 1);
+                            ouvrirModalReservation(dateCle, formaterDateCle(lendemain));
+                        }
+                    });
+                }
             }
 
-            // On applique l'info-bulle dans la bonne langue au chargement
             caseJour.setAttribute("data-tooltip", caseJour.getAttribute("data-tooltip-" + currentLang));
             grilleJours.appendChild(caseJour);
         }
@@ -534,7 +603,6 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
             
             const titreMois = document.createElement("h3");
             titreMois.className = "tarif-month-title";
-            // Ajout de la traduction pour le titre des mois dans les cartes
             titreMois.innerHTML = `<span data-fr="${NOMS_MOIS[moisCourant]} ${dateSamediDebut.getFullYear()}" data-en="${NOMS_MOIS_EN[moisCourant]} ${dateSamediDebut.getFullYear()}">${NOMS_MOIS[moisCourant]} ${dateSamediDebut.getFullYear()}</span>`;
             
             gridMois = document.createElement("div");
@@ -546,12 +614,12 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
         }
 
         const dateCle = formaterDateCle(dateSamediDebut);
+        const dateCleFin = formaterDateCle(dateSamediFin);
         const infosSemaine = getInfosSemaine(dateCle, datesOccupees, grilleTarifs);
 
         const carte = document.createElement("div");
         carte.className = `tarif-card ${infosSemaine.estOccupe ? 'occupe' : 'libre'}`;
 
-        // Textes traduits pour les dates
         const mDebut = dateSamediDebut.getMonth();
         const mFin = dateSamediFin.getMonth();
         const phraseFr = `Du ${dateSamediDebut.getDate()} au ${dateSamediFin.getDate()} ${NOMS_MOIS[mFin]}`;
@@ -564,8 +632,12 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
         if (infosSemaine.estOccupe) {
             htmlPrix = `<div class="tc-price"><span class="badge-occupe" data-fr="Réservé" data-en="Booked">Réservé</span></div>`;
         } else {
-            // Affichage Euro avant ou après selon la langue
             htmlPrix = `<div class="tc-price"><strong data-fr="${infosSemaine.prix} €" data-en="€${infosSemaine.prix}">${infosSemaine.prix} €</strong></div>`;
+            carte.style.cursor = "pointer";
+            carte.addEventListener("click", () => {
+                showPage('disponibilites', true);
+                ouvrirModalReservation(dateCle, dateCleFin);
+            });
         }
 
         carte.innerHTML = htmlDates + htmlPrix;
@@ -573,38 +645,6 @@ function genererTableauTarifs(datesOccupees, grilleTarifs) {
     }
 }
 
-function afficherTarifsLinge(optionsSite) {
-    const source = optionsSite?.lingeFacture || optionsSite?.linge || optionsSite || {};
-
-    const mapping = [
-        { id: "linge-prix-lit-double", keys: ["litDouble", "lit_double", "doubleBed", "double"] },
-        { id: "linge-prix-lit-simple", keys: ["litSimple", "lit_simple", "singleBed", "single"] },
-        { id: "linge-prix-serviette", keys: ["serviette", "serviettes", "towel", "towels"] },
-        { id: "linge-prix-tapis", keys: ["tapis", "tapisTorchons", "tapis_torchons", "bathMat", "tapisTorches"] }
-    ];
-
-    mapping.forEach(({ id, keys }) => {
-        const cell = document.getElementById(id);
-        if (!cell) return;
-
-        let valeur = null;
-        for (const k of keys) {
-            if (source[k] !== undefined && source[k] !== null && source[k] !== "") {
-                valeur = source[k];
-                break;
-            }
-        }
-
-        if (valeur === null) {
-            cell.innerHTML = `<span data-fr="Sur demande" data-en="On request">Sur demande</span>`;
-        } else if (typeof valeur === "number" || !isNaN(Number(valeur))) {
-            const montant = Number(valeur);
-            cell.innerHTML = `<strong data-fr="${montant} €" data-en="€${montant}">${montant} €</strong>`;
-        } else {
-            cell.innerHTML = `<strong>${valeur}</strong>`;
-        }
-    });
-}
 function afficherTarifsLinge(lingeSite) {
     const items = [
         { id: "linge-prix-lit-double", val: lingeSite?.litDoubleFacture },
@@ -627,24 +667,37 @@ function afficherTarifsLinge(lingeSite) {
 }
 
 // ==========================================================================
-// 5. TRADUCTION DU SITE (FR / EN)
+// 5. TRADUCTION DU SITE (FR / EN) & REDIRECTION SEO /en/
 // ==========================================================================
-function setLanguage(lang) {
+function setLanguage(lang, isInitialLoad = false) {
+    const isEnPath = window.location.pathname.includes('/en');
+
+    // Si l'utilisateur clique sur un drapeau qui correspond à l'autre URL, on redirige proprement
+    if (!isInitialLoad) {
+        if (lang === 'en' && !isEnPath) {
+            localStorage.setItem('site_lang', 'en');
+            window.location.href = 'en/' + window.location.hash;
+            return;
+        }
+        if (lang === 'fr' && isEnPath) {
+            localStorage.setItem('site_lang', 'fr');
+            window.location.href = '../' + window.location.hash;
+            return;
+        }
+    }
+
     document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
     const activeBtn = document.getElementById('btn-' + lang);
     if (activeBtn) activeBtn.classList.add('active');
 
-    // Traduction classique des textes
     document.querySelectorAll('[data-' + lang + ']').forEach(el => {
         el.innerHTML = el.getAttribute('data-' + lang);
     });
 
-    // Traduction dynamique des info-bulles du calendrier
     document.querySelectorAll('[data-tooltip-' + lang + ']').forEach(el => {
         el.setAttribute('data-tooltip', el.getAttribute('data-tooltip-' + lang));
     });
 
-    // Traduction des placeholders (textes grisés dans les formulaires)
     document.querySelectorAll('[placeholder]').forEach(el => {
         if (el.hasAttribute('data-placeholder-' + lang)) {
             el.setAttribute('placeholder', el.getAttribute('data-placeholder-' + lang));
@@ -652,21 +705,124 @@ function setLanguage(lang) {
     });
 
     localStorage.setItem('site_lang', lang);
+    verifierEtCalculerSejour();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const savedLang = localStorage.getItem('site_lang') || 'fr';
-    if (savedLang === 'en') {
-        setLanguage('en');
-    }
+    const isEnPath = window.location.pathname.includes('/en');
+    const activeLang = isEnPath ? 'en' : 'fr';
+    setLanguage(activeLang, true);
 });
 
 // ==========================================================================
-// 6. GESTION DES DATES DU FORMULAIRE
+// 6. GESTION DES DATES, VÉRIFICATION DISPO & CALCULATEUR AUTOMATIQUE
 // ==========================================================================
+function verifierEtCalculerSejour() {
+    const inputArrivee = document.getElementById("dateArrivee");
+    const inputDepart = document.getElementById("dateDepart");
+    const selectAdultes = document.getElementById("nombreAdultes");
+    const warningBox = document.getElementById("date-conflict-warning");
+    const estimationBox = document.getElementById("sejour-estimation");
+    const estimationInput = document.getElementById("estimationInput");
+    const btnSubmit = document.getElementById("btnSubmitResa");
+
+    if (!inputArrivee || !inputDepart || !warningBox || !estimationBox) return;
+
+    const lang = localStorage.getItem('site_lang') || 'fr';
+
+    if (!inputArrivee.value || !inputDepart.value) {
+        warningBox.style.display = "none";
+        estimationBox.style.display = "none";
+        if (btnSubmit) btnSubmit.disabled = false;
+        return;
+    }
+
+    const d1 = new Date(inputArrivee.value + 'T12:00:00');
+    const d2 = new Date(inputDepart.value + 'T12:00:00');
+    const nbNuits = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+
+    if (nbNuits <= 0) {
+        warningBox.style.display = "none";
+        estimationBox.style.display = "none";
+        return;
+    }
+
+    // 1. Vérification de conflit avec les dates déjà occupées
+    let conflit = false;
+    let curseur = new Date(d1);
+    while (curseur < d2) {
+        if (globalDatesOccupees.includes(formaterDateCle(curseur))) {
+            conflit = true;
+            break;
+        }
+        curseur.setDate(curseur.getDate() + 1);
+    }
+
+    if (conflit) {
+        warningBox.style.display = "block";
+        warningBox.innerHTML = lang === 'en'
+            ? "⚠️ Some dates in your selection are already booked. Please choose available dates."
+            : "⚠️ Certaines dates de votre sélection sont déjà réservées. Merci de choisir un créneau disponible.";
+        estimationBox.style.display = "none";
+        if (btnSubmit) btnSubmit.disabled = true;
+        return;
+    } else {
+        warningBox.style.display = "none";
+        if (btnSubmit) btnSubmit.disabled = false;
+    }
+
+    // 2. Calcul automatique du tarif estimé
+    const adultes = selectAdultes ? parseInt(selectAdultes.value, 10) : 2;
+    const menage = 75;
+    const taxeSejour = Number((adultes * nbNuits * 1.87).toFixed(2));
+
+    let loyerTotal = 0;
+    let tarifTrouve = true;
+    let jourCalcul = new Date(d1);
+
+    for (let i = 0; i < nbNuits; i++) {
+        const infos = getInfosSemaine(formaterDateCle(jourCalcul), globalDatesOccupees, globalGrilleTarifs);
+        const prixSemaine = Number(infos.prix);
+        if (!isNaN(prixSemaine) && prixSemaine > 0) {
+            loyerTotal += prixSemaine / 7;
+        } else {
+            tarifTrouve = false;
+            break;
+        }
+        jourCalcul.setDate(jourCalcul.getDate() + 1);
+    }
+
+    loyerTotal = Math.round(loyerTotal);
+    const totalEstime = (loyerTotal + menage + taxeSejour).toFixed(2);
+
+    estimationBox.style.display = "block";
+    if (tarifTrouve) {
+        if (lang === 'en') {
+            estimationBox.innerHTML = `
+                <strong>Estimated stay (${nbNuits} night${nbNuits > 1 ? 's' : ''}):</strong><br>
+                Accommodation: €${loyerTotal} + Cleaning: €${menage} + Tourist tax: €${taxeSejour}<br>
+                <span class="estimation-total">Estimated total: €${totalEstime}</span>
+            `;
+        } else {
+            estimationBox.innerHTML = `
+                <strong>Estimation du séjour (${nbNuits} nuit${nbNuits > 1 ? 's' : ''}) :</strong><br>
+                Hébergement : ${loyerTotal} € + Ménage : ${menage} € + Taxe de séjour : ${taxeSejour} €<br>
+                <span class="estimation-total">Total estimé : ${totalEstime} €</span>
+            `;
+        }
+        if (estimationInput) estimationInput.value = `${totalEstime} € (${nbNuits} nuits)`;
+    } else {
+        estimationBox.innerHTML = lang === 'en'
+            ? `<strong>Duration:</strong> ${nbNuits} night(s) — Rate upon request (+ €75 cleaning & tourist tax)`
+            : `<strong>Durée :</strong> ${nbNuits} nuit(s) — Tarif hébergement sur demande (+ 75 € ménage et taxe de séjour)`;
+        if (estimationInput) estimationInput.value = `Sur demande (${nbNuits} nuits)`;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", function() {
     const inputArrivee = document.getElementById("dateArrivee");
     const inputDepart = document.getElementById("dateDepart");
+    const selectAdultes = document.getElementById("nombreAdultes");
 
     if (inputArrivee && inputDepart) {
         const dateAujourdhui = new Date().toISOString().split('T')[0];
@@ -684,14 +840,14 @@ document.addEventListener("DOMContentLoaded", function() {
                     if (inputDepart.value && inputDepart.value < lendemain) {
                         inputDepart.value = "";
                     }
+                    verifierEtCalculerSejour();
                 }, 50);
             }
         }
 
         inputArrivee.addEventListener("change", actualiserDepart);
         inputArrivee.addEventListener("blur", actualiserDepart);
-        inputDepart.addEventListener("focus", actualiserDepart);
-        inputDepart.addEventListener("click", actualiserDepart);
-        inputDepart.addEventListener("touchstart", actualiserDepart);
+        inputDepart.addEventListener("change", verifierEtCalculerSejour);
+        if (selectAdultes) selectAdultes.addEventListener("change", verifierEtCalculerSejour);
     }
 });
