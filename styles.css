@@ -978,3 +978,32 @@ body {
         margin-top: 1.25rem;
     }
 }
+
+/* Téléphone : titre dans le ciel et texte sous les lettres « VALLOIRE » de la photo */
+@media (max-width: 768px) {
+    .hero-section {
+        height: 72vh;
+        min-height: 520px;
+        max-height: 680px;
+    }
+    .hero-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 9% 16px 22px;
+    }
+    .hero-content h1 {
+        font-size: min(2rem, 7.2vw);
+        margin: 0 0 auto;
+    }
+    .hero-subtitle {
+        text-wrap: balance;
+    }
+    .hero-cta-group {
+        margin-top: 0.7rem;
+    }
+    .hero-cta-group .btn {
+        display: inline-block;
+    }
+}
